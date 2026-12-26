@@ -16,7 +16,7 @@ class MainActivity : Activity() {
         val city = EditText(this).apply {
             setText(prefs.getString("city", "Jerez de la Frontera") ?: "Jerez de la Frontera")
             hint = "Ciudad para el tiempo"
-            singleLine = true
+            setSingleLine(true)
         }
         val save = Button(this).apply {
             text = "Guardar ciudad y actualizar"
