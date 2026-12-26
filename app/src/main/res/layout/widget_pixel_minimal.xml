@@ -1,0 +1,44 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="0dp"
+    android:background="@android:color/transparent">
+
+    <TextView
+        android:id="@+id/time_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="17:15"
+        android:textColor="#FFFFFFFF"
+        android:textSize="92sp"
+        android:fontFamily="sans-serif-light"
+        android:letterSpacing="-0.045" />
+
+    <ImageView
+        android:id="@+id/weather_icon"
+        android:layout_width="126dp"
+        android:layout_height="104dp"
+        android:layout_marginTop="-2dp"
+        android:contentDescription="Estado del tiempo"
+        android:src="@drawable/weather_partly_cloudy"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/weather_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="0dp"
+        android:text="--° · Cargando tiempo · --"
+        android:textColor="#E6FFFFFF"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif" />
+</LinearLayout>
