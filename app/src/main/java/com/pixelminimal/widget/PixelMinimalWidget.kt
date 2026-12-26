@@ -53,7 +53,7 @@ class PixelMinimalWidget : AppWidgetProvider() {
             thread(name = "pixel-weather") {
                 val prefs = context.getSharedPreferences("pixel_minimal", Context.MODE_PRIVATE)
                 val city = prefs.getString("city", "Jerez de la Frontera") ?: "Jerez de la Frontera"
-                val weather = fetchWeather(city)
+                val weather = fetchWeather(city, prefs)
                 if (weather != null) {
                     ids.forEach { id ->
                         manager.updateAppWidget(id, buildViews(context, manager, id, "${weather.first}° · ${weather.second}"))
@@ -117,20 +117,24 @@ class PixelMinimalWidget : AppWidgetProvider() {
             } catch (_: Exception) { null }
         }
 
-        private fun fetchWeather(city: String): Pair<Int, String>? {
+        private fun fetchWeather(city: String, prefs: android.content.SharedPreferences): Pair<Int, String>? {
             return try {
-                val q = URLEncoder.encode(city, "UTF-8")
-                val geo = (URL("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=1&language=es&format=json").openConnection() as HttpURLConnection).run {
-                    connectTimeout = 7000
-                    readTimeout = 7000
-                    inputStream.bufferedReader().use { it.readText() }.also { disconnect() }
+                var latitude = prefs.getString("latitude", null)?.toDoubleOrNull()
+                var longitude = prefs.getString("longitude", null)?.toDoubleOrNull()
+                if (latitude == null || longitude == null) {
+                    val q = URLEncoder.encode(city, "UTF-8")
+                    val geo = (URL("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=1&language=es&format=json").openConnection() as HttpURLConnection).run {
+                        connectTimeout = 7000
+                        readTimeout = 7000
+                        inputStream.bufferedReader().use { it.readText() }.also { disconnect() }
+                    }
+                    val result = JSONObject(geo).optJSONArray("results") ?: return null
+                    if (result.length() == 0) return null
+                    val place = result.getJSONObject(0)
+                    latitude = place.getDouble("latitude")
+                    longitude = place.getDouble("longitude")
                 }
-                val result = JSONObject(geo).optJSONArray("results") ?: return null
-                if (result.length() == 0) return null
-                val place = result.getJSONObject(0)
-                val lat = place.getDouble("latitude")
-                val lon = place.getDouble("longitude")
-                val raw = (URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&timezone=auto").openConnection() as HttpURLConnection).run {
+                val raw = (URL("https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,weather_code&timezone=auto").openConnection() as HttpURLConnection).run {
                     connectTimeout = 7000
                     readTimeout = 7000
                     inputStream.bufferedReader().use { it.readText() }.also { disconnect() }
