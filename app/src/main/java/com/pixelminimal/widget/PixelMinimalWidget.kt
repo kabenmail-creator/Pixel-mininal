@@ -79,14 +79,25 @@ class PixelMinimalWidget : AppWidgetProvider() {
             val clockPending = PendingIntent.getActivity(context, 100, clockIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.time_text, clockPending)
 
-            val weatherIntent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, "el tiempo en $weather")
+            val weatherAppIntent = Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.APP_WEATHER")
+            val weatherIntent = if (weatherAppIntent.resolveActivity(context.packageManager) != null) {
+                weatherAppIntent
+            } else {
+                Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, "el tiempo cerca de mí")
+            }
             val weatherPending = PendingIntent.getActivity(context, 101, weatherIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.weather_icon, weatherPending)
             views.setOnClickPendingIntent(R.id.weather_line, weatherPending)
 
             val options = manager.getAppWidgetOptions(id)
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180).coerceAtLeast(120)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190).coerceAtLeast(120)
+            val width = maxOf(
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180),
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 180)
+            ).coerceAtLeast(120)
+            val height = maxOf(
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190),
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 190)
+            ).coerceAtLeast(120)
             val basis = minOf(width, height)
             val clockSp = (basis * 0.43f).coerceIn(38f, 94f)
             views.setTextViewTextSize(R.id.time_text, android.util.TypedValue.COMPLEX_UNIT_SP, clockSp)
